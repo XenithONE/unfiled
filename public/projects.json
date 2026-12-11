@@ -1,5 +1,17 @@
 [
   {
+    "id": "ring-split",
+    "title": "リング重量等分計算",
+    "subtitle": "内周面から測る分割位置。",
+    "description": "内径・外径・分割数から、リングの重量が均等になる分割位置を求めます。内周面から各境界までの距離を小数点以下4桁の mm で表示し、選んだ位置を断面図で確認できます。",
+    "category": "METALWORK TOOL",
+    "year": "2026",
+    "url": "https://xenithone.github.io/unfiled/tools/ring-split/",
+    "source": "https://github.com/XenithONE/unfiled/tree/main/public/tools/ring-split",
+    "cover": "images/ring-split.webp",
+    "accent": "#ff943e"
+  },
+  {
     "id": "fude",
     "title": "FUDE",
     "subtitle": "人も、AIも、同じ筆で。",

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f6f3">
+  <meta name="description" content="リングの内径・外径・分割数から、重量を等分する同心円の位置を計算します。内周面からの距離を小数点以下4桁のmmで表示します。">
+  <title>リング重量等分計算 | UNFILED</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <nav class="frame" aria-label="サイトナビゲーション">
+      <a class="wordmark" href="../../" aria-label="UNFILED ホーム">UNFILED</a>
+      <a class="backlink" href="../../#ring-split">作品紹介</a>
+    </nav>
+  </header>
+
+  <main class="frame">
+    <header class="intro">
+      <h1>リング重量等分計算</h1>
+      <p>内周面から、重量が均等になる分割位置を求めます。</p>
+    </header>
+
+    <noscript><p>計算するにはブラウザのJavaScriptを有効にしてください。</p></noscript>
+    <div class="workbench">
+      <div class="controls">
+        <section class="dimensions" aria-labelledby="dimension-title">
+          <h2 id="dimension-title">寸法と分割数</h2>
+          <form id="dimensions" novalidate autocomplete="off">
+            <div class="diameters">
+              <div class="field">
+                <label for="inner">内径</label>
+                <div class="input-shell">
+                  <input id="inner" type="text" inputmode="decimal" value="330" aria-describedby="inner-unit inner-error" required>
+                  <span id="inner-unit">mm</span>
+                </div>
+                <small id="inner-error" class="error" hidden></small>
+              </div>
+              <div class="field">
+                <label for="outer">外径</label>
+                <div class="input-shell">
+                  <input id="outer" type="text" inputmode="decimal" value="630" aria-describedby="outer-unit outer-error" required>
+                  <span id="outer-unit">mm</span>
+                </div>
+                <small id="outer-error" class="error" hidden></small>
+              </div>
+            </div>
+            <div class="split-field">
+              <label for="parts">分割数</label>
+              <div class="stepper">
+                <button type="button" id="decrease" aria-label="分割数を1減らす" disabled>−</button>
+                <input id="parts" type="text" inputmode="numeric" value="2" aria-describedby="parts-error" required>
+                <button type="button" id="increase" aria-label="分割数を1増やす">＋</button>
+              </div>
+              <small id="parts-error" class="error" hidden></small>
+            </div>
+          </form>
+        </section>
+        <section class="result" aria-labelledby="result-title">
+          <h2 id="result-title">内周面からの分割位置</h2>
+          <div role="status" aria-atomic="true">
+            <p class="boundary-label" id="boundary-label">境界 1</p>
+            <p class="measurement"><span id="distance">—</span> <span class="result-unit">mm</span></p>
+          </div>
+        </section>
+      </div>
+
+      <figure class="drawing" aria-label="リングの断面図">
+        <svg id="diagram" viewBox="0 0 620 442" role="img" aria-labelledby="diagram-title diagram-description">
+          <title id="diagram-title">リングの断面と分割境界</title>
+          <desc id="diagram-description">内周面から分割境界までを半径方向に測ります。</desc>
+          <defs>
+            <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse" x="2" y="1">
+              <path d="M 22 0 H 0 V 22" fill="none" stroke="#9ec4d6" stroke-opacity=".22" stroke-width=".7"/>
+            </pattern>
+          </defs>
+          <rect width="620" height="442" fill="#0b283d"/>
+          <rect width="620" height="442" fill="url(#grid)"/>
+          <g id="geometry" hidden>
+            <path id="metal" fill="#a3d0e8" fill-opacity=".055" fill-rule="evenodd"/>
+            <path d="M 34 221 H 586 M 310 8 V 434" class="axes"/>
+            <g id="other-cuts" class="other-cuts"></g>
+            <g class="outline">
+              <circle cx="310" cy="221" r="191"/>
+              <circle id="bore" cx="310" cy="221" r="0"/>
+            </g>
+            <circle id="cut" class="active-cut" cx="310" cy="221" r="0"/>
+            <path id="dimension-line" class="dimension-line"/>
+            <text id="dimension-text" class="dimension-text" text-anchor="middle" y="202"></text>
+          </g>
+          <text id="empty-drawing" class="empty-drawing" x="310" y="221" text-anchor="middle" hidden>寸法と分割数を確認してください</text>
+        </svg>
+        <figcaption>
+          <span><i class="swatch cut-swatch"></i>分割境界</span>
+          <span><i class="swatch outline-swatch"></i>素材の輪郭</span>
+          <small id="diagram-note" hidden>選択中の境界を表示</small>
+        </figcaption>
+      </figure>
+    </div>
+
+    <section id="boundary-list" class="list-section" aria-labelledby="list-title" hidden>
+      <h2 id="list-title">すべての分割位置</h2>
+      <p class="list-help">距離はすべて内周面からの累計です。境界を選ぶと断面図で位置を確認できます。</p>
+      <table>
+        <thead><tr><th scope="col">境界</th><th scope="col">内周面からの距離（mm）</th></tr></thead>
+        <tbody id="positions"></tbody>
+      </table>
+      <nav id="pagination" class="pagination" aria-label="分割位置のページ" hidden>
+        <button id="previous" type="button">前のページ</button>
+        <span id="page-info"></span>
+        <button id="next" type="button">次のページ</button>
+      </nav>
+    </section>
+
+    <details class="method">
+      <summary>計算方法</summary>
+      <div class="method-body">
+        <p>材質の密度と軸方向の厚みが一定なら、重量はリングの断面積に比例します。全体の断面積を分割数で等分し、内周面から各境界までの半径方向の距離を求めます。切りしろは 0 mm として計算します。</p>
+        <p class="formula"><var>d</var><sub>k</sub> = √<span class="radicand"><var>r</var>² + (<var>R</var>² − <var>r</var>²) × <var>k</var>/<var>N</var></span> − <var>r</var></p>
+        <p><var>r</var> は内半径、<var>R</var> は外半径、<var>N</var> は分割数、<var>k</var> は内側から数えた境界の番号です。<var>d</var><sub>k</sub> を mm 単位で、小数点以下4桁に丸めて表示します。</p>
+      </div>
+    </details>
+  </main>
+</body>
+</html>
