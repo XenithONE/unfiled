@@ -1,27 +1,18 @@
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Github } from "lucide-react";
 
 interface Props {
   year: number;
-  reduced: boolean;
   onIndex: () => void;
   onAbout: () => void;
-  onHome: () => void;
 }
 
-export default function Topbar({ year, onIndex, onAbout, onHome }: Props) {
+export default function Topbar({ year, onIndex, onAbout }: Props) {
   return (
     <header className="topbar">
-      <a
-        className="wordmark"
-        href="#top"
-        aria-label="UNFILED ホーム"
-        data-cursor="TOP"
-        onClick={(e) => {
-          e.preventDefault();
-          onHome();
-        }}
-      >
-        UNFILED<span className="wordmark-dot">.</span>
+      <a className="wordmark" href="./" aria-label="UNFILED ホームへ戻る" data-cursor="HOME">
+        <ArrowLeft size={17} strokeWidth={1.6} aria-hidden="true" />
+        <span className="wordmark-name">UNFILED<span className="wordmark-dot">.</span></span>
+        <span className="wordmark-home">ホーム</span>
       </a>
       <p className="topbar-thought mono">
         <span className="signal">WORK IN PROGRESS</span>

@@ -1,0 +1,162 @@
+@media (min-width: 1900px) {
+  .mast { top: 2.8dvh; }
+}
+@media (max-width: 1120px) {
+  .film { --columns: 5; grid-template-rows: min(19dvh, 15.5vw); }
+  .mast .sound { width: calc(2.25vw + 1.55em); }
+  .mast .sound span { display: none; }
+  .mast .sound[aria-pressed=true] { color: #9fe6ff; }
+  .mast button svg { filter: drop-shadow(0 1px 4px #000b); }
+}
+@media (max-width: 930px) {
+  .film { --columns: 4; grid-template-rows: min(19dvh, 19.5vw); }
+  .mast button .mobile-icon { display: block; }
+  .mast nav button span { display: none; }
+}
+@media (max-aspect-ratio: 6/5) {
+  .inscription h1 { font-size: min(12vw, 14dvh); }
+  .inscription p { font-size: clamp(16px, 2.25vw, 32px); }
+  .shelf-tools { font-size: clamp(18px, 2vw, 26px); }
+}
+@media (max-aspect-ratio: 1/1) {
+  .sky::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 12%;
+    background: linear-gradient(#000a13a6, transparent);
+  }
+  .film { --columns: 3; grid-template-rows: min(18dvh, 25vw); }
+  .cover { --pad: 1.6vw; font-size: clamp(14px, 1.9vw, 21px); }
+  .inscription h1 { font-size: 14vw; letter-spacing: .17em; padding-left: .17em; }
+  .inscription p { font-size: 2.6vw; }
+  .shelf-tools { margin-bottom: 1.9dvh; }
+  .shelf { bottom: max(3.8dvh, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 740px) {
+  :root { --gutter: 4.5vw; --circle: 38px; }
+  .author { font-size: clamp(18px, 4.8vw, 23px); gap: .27em; }
+  .mast nav { gap: 4px; }
+  .mast { right: calc(var(--gutter) - 9px); top: max(env(safe-area-inset-top), 1.6dvh); }
+  .mast nav button { min-width: 40px; height: 44px; justify-content: center; }
+  .mast nav button span, .sound::before { display: none; }
+  .mast .mobile-icon { display: block; }
+  .mast .sound { padding: 0; }
+  .mast .sound[aria-pressed=true] { color: #9fe6ff; }
+  .film { --columns: 3; grid-template-rows: min(17dvh, 24vw); }
+  .cover { --pad: 10px; font-size: 12px; }
+  .arrows { gap: 10px; margin-left: 3vw; }
+  .position { gap: 6px; font-size: .93em; }
+  .track { width: 7vw; }
+  .tour { margin-left: 3.8vw; gap: 6px; }
+  .tour::before { margin-right: calc(3.8vw - 6px); }
+}
+@media (max-width: 600px) and (orientation: portrait), (max-aspect-ratio: 7/10) {
+  .inscription { top: 34%; }
+  .inscription h1 { font-size: 15.25vw; letter-spacing: .115em; padding-left: .115em; }
+  .inscription p { font-size: max(12px, 3.5vw); letter-spacing: .36em; margin-top: 1.3dvh; }
+  .film { --columns: 2; grid-template-rows: min(17dvh, 36vw); }
+  .cover { --pad: clamp(10px, 2.8vw, 18px); font-size: clamp(12px, 3.1vw, 20px); }
+  .cover-title { letter-spacing: .02em; }
+  .cover-number { font-size: 1.27em; }
+  .shelf-tools { font-size: clamp(15px, 4.3vw, 24px); margin-bottom: 1.5dvh; }
+  .work-count { font-size: 1.65em; }
+  .shelf { --gap: 10px; bottom: max(3dvh, env(safe-area-inset-bottom)); }
+  .track { display: none; }
+  .slash { display: inline; opacity: .62; }
+  .position { font-size: .9em; }
+}
+@media (max-width: 370px) {
+  :root { --circle: 34px; --gutter: 4vw; }
+  .shelf-tools .work-count { font-size: 1.5em; }
+  .arrows { gap: 6px; }
+  .position { gap: 4px; }
+  .mast nav { gap: 0; }
+  .shelf-tools .tour { margin-left: 10px; }
+  .position { font-size: 13px; }
+}
+@media (max-width: 315px) {
+  .position { display: none; }
+  .arrows { margin-left: auto; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  :root { --circle: 32px; --gutter: 2.8vw; }
+  .mast { top: 1dvh; }
+  .mast .author { font-size: 18px; }
+  .mast nav { font-size: 12px; }
+  .mast .sound i { width: 20px; }
+  .shelf { bottom: 2.8dvh; }
+  .shelf-tools { font-size: 14px; margin-bottom: 1.2dvh; }
+  .shelf-tools .tour { height: 30px; }
+  .cover { --pad: 7px; font-size: 11px; }
+  .film { --columns: 5; grid-template-rows: 19dvh; }
+  .cover-number { font-size: 12px; }
+  .open-mark { width: 18px; height: 18px; }
+  .inscription h1 { font-size: 13.4dvh; }
+  .inscription p { font-size: 12px; letter-spacing: .34em; }
+}
+@media (max-height: 540px) and (max-width: 685px) {
+  .film { --columns: 4; }
+}
+@media (max-height: 540px) and (max-width: 480px) {
+  .film { --columns: 2; }
+}
+
+/* Light is kept on the sky layer so the live type always stays crisp. */
+.stars {
+  position: absolute;
+  inset: 8% auto auto 22%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: -4vw 13vh 1px #9edfff, 3vw 6vh 2px #fff, -12vw 5vh #ecfaff,
+    6vw -4vh #fff, 39vw 0 #c4edff, 61vw 15vh 1px #fff, 57vw 5vh #fff,
+    68vw 7vh 1px #d8faff, 65vw 21vh #fff, 9vw 4vh 2px #fff;
+  animation: glint 3.5s ease-in-out infinite alternate;
+}
+.stars:nth-of-type(4) { left: 15%; top: 15%; animation-delay: -3.2s; animation-duration: 4.2s; }
+.meteor {
+  position: absolute;
+  top: 2%;
+  left: 85%;
+  width: min(10vw, 150px);
+  height: 1px;
+  background: linear-gradient(90deg, #fff, #b8e9ff70 24%, transparent);
+  opacity: 0;
+  animation: pass 14s 1s infinite;
+}
+.meteor::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 4px;
+  height: 2px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 6px white, 0 0 15px 2px #6fc2ff;
+}
+.meteor:nth-child(2) { left: 22%; top: 5%; animation-delay: 7s; animation-duration: 17s; }
+@keyframes glint { from { opacity: .05; } to { opacity: .95; } }
+@keyframes pass {
+  0% { transform: rotate(-31deg) translateX(80%); opacity: 0; }
+  3% { opacity: 1; }
+  9%, 100% { transform: rotate(-31deg) translateX(-180%); opacity: 0; }
+}
+[data-motion=full] .inscription h1 { animation: title-in 1.4s cubic-bezier(.16,.77,.21,1) both; }
+[data-motion=full] .inscription p { animation: enter 1.15s .2s both; }
+[data-motion=full] .shelf { animation: enter .8s .08s both; }
+@keyframes title-in {
+  from { opacity: 0; filter: blur(8px); transform: scale(.94); }
+  to { opacity: 1; filter: none; transform: scale(1); }
+}
+@keyframes enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+[data-motion=reduce] *, [data-motion=reduce] *::after, [data-motion=reduce] *::before {
+  animation: none !important;
+  transition: none !important;
+}

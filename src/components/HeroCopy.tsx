@@ -71,7 +71,7 @@ export default function HeroCopy({ count, year, status, reduced, revealed, onEnt
           <i aria-hidden="true" />
           <span>VOL. {year}</span>
           <i aria-hidden="true" />
-          <span>{String(count || 35).padStart(2, "0")} WORKS</span>
+          <span>{count ? String(count).padStart(2, "0") : "—"} WORKS</span>
           <i aria-hidden="true" />
           <span>
             {status.state === "ready"
@@ -96,7 +96,7 @@ export default function HeroCopy({ count, year, status, reduced, revealed, onEnt
         <p className="hero-sub hero-reveal">
           AIとつくった、まだ分類できないものたち。
           <br />
-          {kanjiCount(count || 35)}の実験を、ひとつの水鏡に並べました。
+          {count > 0 && `${kanjiCount(count)}の`}実験を、ひとつの水鏡に並べました。
         </p>
         <div className="hero-actions hero-reveal">
           <button type="button" className="enter-button" onClick={onEnter} data-cursor="ENTER">

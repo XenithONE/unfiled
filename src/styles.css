@@ -245,7 +245,8 @@ kbd {
 .loader {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  /* Keep the exit above the curtain even if GPU initialization stalls. */
+  z-index: 39;
   background: var(--void);
   display: grid;
   place-items: center;
@@ -320,25 +321,32 @@ kbd {
   gap: 24px;
   z-index: 40;
   pointer-events: none;
-  opacity: 0;
-  transform: translateY(-8px);
-  transition:
-    opacity 0.8s ease 0.2s,
-    transform 0.8s ease 0.2s;
 }
-.is-revealed .topbar {
-  opacity: 1;
-  transform: none;
+.site:not(.is-revealed) .topbar > :not(.wordmark) {
+  visibility: hidden;
 }
 .topbar > * {
   pointer-events: auto;
 }
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  white-space: nowrap;
+  text-shadow: var(--shade);
   font-family: var(--display);
   font-weight: 800;
   font-size: 22px;
   letter-spacing: -0.03em;
   line-height: 1;
+}
+.wordmark-home {
+  font: 500 12px var(--sans);
+  letter-spacing: 0.06em;
+}
+.wordmark:hover {
+  color: var(--signal);
 }
 .wordmark-dot {
   color: var(--signal);
@@ -1506,15 +1514,12 @@ main {
 .is-narrow .ending::before {
   background: linear-gradient(180deg, rgba(4, 5, 10, 0.5) 0%, rgba(4, 5, 10, 0.8) 100%);
 }
-/* the closing words are taller than a narrow screen and pass under the top
-   bar: it steps aside for them (they carry their own way to the index) */
+/* Keep the exit legible as the closing words scroll under the header. */
 .is-narrow.mode-end .topbar {
-  opacity: 0;
-  transform: translateY(-8px);
-  transition-delay: 0s;
+  background: linear-gradient(var(--void), rgba(4, 5, 10, 0.75) 64%, transparent);
 }
-.is-narrow.mode-end .topbar > * {
-  pointer-events: none;
+.is-narrow.mode-end .topbar > :not(.wordmark) {
+  visibility: hidden;
 }
 
 /* short and wide (a phone on its side): only the essentials */
@@ -1576,8 +1581,8 @@ main {
   }
 }
 @media (max-width: 520px) {
-  .wordmark {
-    font-size: 19px;
+  .wordmark-name {
+    display: none;
   }
   .github-link svg:last-child {
     display: none;
@@ -1605,9 +1610,6 @@ main {
   }
 }
 @media (max-width: 384px) {
-  .topbar .wordmark {
-    font-size: 17px;
-  }
   .topbar nav {
     gap: 10px;
   }

@@ -16,6 +16,11 @@ import DetailOverlay from "./components/DetailOverlay";
 import IndexOverlay from "./components/IndexOverlay";
 import Ending from "./components/Ending";
 import Hud from "./components/Hud";
+import "@fontsource/syne/latin-700.css";
+import "@fontsource/syne/latin-800.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "./styles.css";
 
 export type Mode = "hero" | "archive" | "end";
 
@@ -85,7 +90,6 @@ export default function App() {
   const [indexOpen, setIndexOpen] = useState(false);
   const [loaderDone, setLoaderDone] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [touring, setTouring] = useState(false);
   const [bare, setBare] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [scrollP, setScrollP] = useState(0);
@@ -93,6 +97,9 @@ export default function App() {
   const [vh, setVh] = useState(() => window.innerHeight);
   const reduced = useReducedMotion();
   const narrow = useNarrow();
+  const [touring, setTouring] = useState(
+    () => !reduced && !window.location.hash && new URLSearchParams(window.location.search).get("view") === "tour",
+  );
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { stage, status, stats } = useStage(canvasRef, reduced);
@@ -132,15 +139,18 @@ export default function App() {
 
   const scrollToStation = useCallback(
     (index: number, instant = false) => {
+      setTouring(false);
       const top = geo.railStart + index * geo.stationH;
       window.scrollTo({ top, behavior: instant || reduced ? "auto" : "smooth" });
     },
     [geo, reduced],
   );
   const scrollToTop = useCallback(() => {
+    setTouring(false);
     window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
   }, [reduced]);
   const scrollToEnd = useCallback(() => {
+    setTouring(false);
     const top = geo.railStart + geo.railLength + Math.round(vh * 0.45);
     window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
   }, [geo, vh, reduced]);
@@ -413,14 +423,39 @@ export default function App() {
     stage?.setPaused(paused);
   }, [stage, paused]);
 
-  // The tour: the whole night walked for you. It lets go the moment the
-  // visitor takes over (wheel, touch, keys), opens something or reaches dawn.
+  // Cancel pending autoplay during boot too. The HUD buttons handle their
+  // own actions, so tapping Stop must not turn the tour back on at click.
+  useEffect(() => {
+    if (reduced) setTouring(false);
+  }, [reduced]);
   useEffect(() => {
     if (!touring) return;
-    if (unsupported || count === 0 || detailId || indexOpen || paused) {
+    const stop = () => setTouring(false);
+    const onPointer = (e: PointerEvent) => {
+      if (!(e.target instanceof Element && e.target.closest(".hud-controls"))) stop();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === " " && e.target instanceof Element && e.target.closest("button")) return;
+      if (/^(Arrow|Page|Home|End| |Escape|Tab)/.test(e.key)) stop();
+    };
+    window.addEventListener("wheel", stop, { passive: true });
+    window.addEventListener("pointerdown", onPointer, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [touring]);
+
+  // The tour starts with the opening shot once both scene and works are ready.
+  useEffect(() => {
+    if (!touring) return;
+    if (unsupported || error || detailId || indexOpen || paused) {
       setTouring(false);
       return;
     }
+    if (!ready || !loaderDone || count === 0) return;
     const perWork = reduced ? 7 : 5.2; // seconds
     let raf = 0;
     let last = performance.now();
@@ -440,20 +475,8 @@ export default function App() {
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    const stop = () => setTouring(false);
-    const onKey = (e: KeyboardEvent) => {
-      if (/^(Arrow|Page|Home|End| |Escape)/.test(e.key)) stop();
-    };
-    window.addEventListener("wheel", stop, { passive: true });
-    window.addEventListener("touchstart", stop, { passive: true });
-    window.addEventListener("keydown", onKey);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("wheel", stop);
-      window.removeEventListener("touchstart", stop);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [touring, unsupported, count, detailId, indexOpen, paused, reduced, geo]);
+    return () => cancelAnimationFrame(raf);
+  }, [touring, ready, loaderDone, unsupported, error, count, detailId, indexOpen, paused, reduced, geo]);
 
   // the opening move starts when the loader lifts
   useEffect(() => {
@@ -564,16 +587,7 @@ export default function App() {
         作品の索引へ
       </a>
 
-      <Topbar
-        year={year}
-        onIndex={() => setIndexOpen(true)}
-        onAbout={scrollToEnd}
-        onHome={() => {
-          closeDetail();
-          scrollToTop();
-        }}
-        reduced={reduced}
-      />
+      <Topbar year={year} onIndex={() => setIndexOpen(true)} onAbout={scrollToEnd} />
 
       <main>
         <HeroCopy
