@@ -3,7 +3,24 @@ XenithONE
 
 Ghost model: Tripo Studio MCP (P2.0 Smart Mesh)
 Original texture artwork: OpenAI Image Generation
-Music and sound design: Web Audio synthesis
+Sound design: layered foley, recorded breaths and Web Audio synthesis
+
+CC0 recordings and textures used in edited form
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Kenney / Impact Sounds and RPG Audio
+https://kenney.nl/assets/impact-sounds
+https://kenney.nl/assets/rpg-audio
+
+BigSoundBank / Breathless Man, 1103
+https://bigsoundbank.com/breathless-man-s1103.html
+
+Poly Haven / Peeling Painted Wall, Old Linoleum Flooring 01,
+Rusty Metal 06 and Cotton Jersey
+https://polyhaven.com/a/peeling_painted_wall
+https://polyhaven.com/a/old_linoleum_flooring_01
+https://polyhaven.com/a/rusty_metal_06
+https://polyhaven.com/a/cotton_jersey
 
 The following notice covers three.js and meshoptimizer (MeshoptDecoder).
 
