@@ -9,3 +9,6 @@ public/games/rustwhirl/** -text
 # Preserve migrated game bundles and their migration.json SHA-256 values.
 # Third-party shaders and generated bundles keep their original whitespace.
 public/games/alice/** -text -whitespace
+# Preserve baked lighting, model data and generated shaders in the hospital game.
+public/games/ward-call/** -text -whitespace
+public/games/ward-call/ward.gi binary
