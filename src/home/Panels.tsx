@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, LayoutGrid, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, LayoutGrid, Pause, Play, Search, X } from "lucide-react";
 import { GROUP_LABEL, assetUrl, groupOf, type Group } from "../data";
 import { Cover, WorksCount, number, type WorksProps } from "./Works";
 
@@ -141,7 +141,10 @@ export function Detail({ projects, current, onPick, onClose, onIndex }: WorksPro
   );
 }
 
-export function About({ onClose, onIndex }: Navigation) {
+export function About({ onClose, onIndex, reduced, onMotion }: Navigation & {
+  reduced: boolean; onMotion: () => void;
+}) {
+  const MotionIcon = reduced ? Play : Pause;
   return (
     <Panel kind="about" label="この場所について" onClose={onClose}>
       <IndexLink onIndex={onIndex} />
@@ -153,6 +156,9 @@ export function About({ onClose, onIndex }: Navigation) {
         <p>ここは、XenithONEがAIといっしょに<br className="wide-break" />
           思いつきをかたちにした作品の置き場所です。</p>
         <p>気になる一作を、好きなところからどうぞ。</p>
+        <button className="motion-toggle" onClick={onMotion}>
+          <MotionIcon aria-hidden="true" />ホームの動きを{reduced ? "再生" : "止める"}
+        </button>
       </article>
       <footer>
         <a href="https://github.com/XenithONE" target="_blank" rel="noopener noreferrer">XenithONE<ArrowUpRight /></a>

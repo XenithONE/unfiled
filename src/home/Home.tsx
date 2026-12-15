@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Info, LayoutGrid } from "lucide-react";
-import { assetUrl, loadProjects } from "../data";
+import { ArrowRight, Info, LayoutGrid } from "lucide-react";
+import { loadProjects } from "../data";
 import type { Project } from "../types";
 import { Soundscape } from "../audio/Soundscape";
 import { About, Detail, Gallery } from "./Panels";
 import { Shelf } from "./Works";
-import Lake from "./Lake";
-import "@fontsource/cormorant-garamond/latin-300.css";
-import "@fontsource/cormorant-garamond/latin-500.css";
+import Sculpture from "./Sculpture";
+import "@fontsource/inter/latin-700.css";
+import "@fontsource/inter/latin-800.css";
+import "@fontsource/inter/latin-900.css";
 import "./home.css";
 import "./layout.css";
 import "./panels.css";
@@ -86,23 +87,19 @@ function useSound() {
   return { audio, enabled, toggle };
 }
 
-function Sky({ paused }: { paused: boolean }) {
-  const photo = useRef<HTMLImageElement>(null);
+function TourLink({ href }: { href: string }) {
   return (
-    <div className="sky" aria-hidden="true">
-      <picture>
-        <source media="(min-aspect-ratio: 19/10)" srcSet={assetUrl("images/eclipse-wide.webp")} />
-        <source media="(max-aspect-ratio: 7/10)" srcSet={assetUrl("images/eclipse-tall.webp")} />
-        <img ref={photo} src={assetUrl("images/eclipse.webp")} fetchPriority="high" alt="" />
-      </picture>
-      <Lake image={photo} paused={paused} />
-      {!paused && (
-        <div className="starlight">
-          <i className="meteor" /><i className="meteor" />
-          <i className="stars" /><i className="stars" />
-        </div>
-      )}
-    </div>
+    <a className="tour" href={href}>
+      <svg viewBox="0 0 52 40" aria-hidden="true" fill="none" stroke="currentColor">
+        <circle cx="26" cy="20" r="18" />
+        <ellipse cx="26" cy="20" rx="11" ry="18" />
+        <ellipse cx="26" cy="20" rx="22" ry="12" />
+        <ellipse cx="26" cy="20" rx="25" ry="7" />
+        <path d="M1 20h50" />
+      </svg>
+      3D Tour
+      <ArrowRight aria-hidden="true" />
+    </a>
   );
 }
 
@@ -112,6 +109,8 @@ export default function Home() {
   const [attempt, setAttempt] = useState(0);
   const [reduced, setReduced] = useState(reduceMotion);
   const [bare, setBare] = useState(false);
+  const [live, setLive] = useState(false);
+  const preview = useRef<Project | null>(null);
   const { route, go, close } = useRoute();
   const { audio, enabled, toggle } = useSound();
   const current = projects.findIndex(p => p.id === route.id);
@@ -160,6 +159,7 @@ export default function Home() {
 
   const tour = tourUrl.href;
   useEffect(() => {
+    if (dialog || bare) preview.current = null;
     if (dialog) return;
     function keyboard(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
@@ -177,9 +177,10 @@ export default function Home() {
     <main className="observatory" data-motion={reduced ? "reduce" : "full"} data-bare={bare}
       onClick={event => {
         if (bare) setBare(false);
-        else if (!dialog && !(event.target as Element).closest("a,button,input")) audio.current?.drop();
+        else if (!dialog && !(event.target as Element).closest("a,button,input,.grip")) audio.current?.drop();
       }}>
-      <Sky paused={reduced || dialog} />
+      <Sculpture reduced={reduced} paused={dialog} bare={bare} preview={preview} live={live} setLive={setLive}
+        onPulse={index => audio.current?.tick(index * 2 + 1)} />
       <div className="scene-ui" inert={bare}>
         <header className="mast">
           <a href="./" className="author" aria-label="XenithONE — UNFILED ホーム">
@@ -203,18 +204,20 @@ export default function Home() {
         <div className="inscription">
           <h1>UNFILED</h1>
           <p>好奇心の、散らばるままに。</p>
+          <TourLink href={tour} />
         </div>
         {error ? (
           <div className="load-error" role="alert">{error}
             <button onClick={() => { setError(""); setAttempt(n => n + 1); }}>もう一度読み込む</button>
           </div>
         ) : projects.length > 0 ? (
-          <Shelf projects={projects} onPick={choose} current={current} onIndex={toIndex} tour={tour}
+          <Shelf projects={projects} onPick={choose} current={current} onIndex={toIndex}
+            onPreview={live ? work => { preview.current = work; } : undefined}
             onMove={i => audio.current?.tick(i)} disabled={dialog || bare} reduced={reduced} />
         ) : <p className="loading" role="status">作品を読み込んでいます…</p>}
       </div>
       {gallery && !error && <Gallery projects={projects} onPick={choose} onClose={dismiss} />}
-      {about && <About onClose={dismiss} onIndex={toIndex} />}
+      {about && <About onClose={dismiss} onIndex={toIndex} reduced={reduced} onMotion={() => setReduced(value => !value)} />}
       {current >= 0 && <Detail projects={projects} current={current} onPick={choose} onClose={dismiss} onIndex={toIndex} />}
     </main>
   );
